@@ -1,0 +1,2890 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="canopy">
+  <title>Avocado Pomodoro Timer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Canopy :root palette, typography, shape & effects */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+
+      --font-headline: 'Literata', serif;
+      --font-body: 'Nunito Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      --shadow-soft: 0 4px 20px rgba(42, 48, 43, 0.06);
+      --shadow-soft-hover: 0 8px 28px rgba(42, 48, 43, 0.09);
+      --border-soft: 1px solid rgba(203, 197, 184, 0.65);
+      --focus-glow: 0 0 0 4px rgba(54, 105, 72, 0.18);
+
+      /* 2. Avocado & Mood Semantic Tokens */
+      --avocado-skin: #2d563c;
+      --avocado-skin-rim: #23442f;
+      --avocado-flesh: #e5f3d4;
+      --avocado-flesh-inner: #f2f9e5;
+      --avocado-seed: #8f5822;
+      --avocado-seed-dark: #6e3f0c;
+      --avocado-seed-highlight: #aa7238;
+      --avocado-seed-track: rgba(250, 246, 239, 0.25);
+      --avocado-seed-ring: #f2d4a7;
+      --avocado-blush: #e48e78;
+      --avocado-leaf: #458059;
+      --avocado-leaf-vein: #d8efe0;
+
+      --mood-energetic-bg: #f2d4a7;
+      --mood-energetic-ink: #6e3f0c;
+      --mood-fierce-bg: #f4d6cf;
+      --mood-fierce-ink: #7d2c20;
+      --mood-uplifting-bg: #d8efe0;
+      --mood-uplifting-ink: #1f4d30;
+      --mood-calm-bg: #dce8ec;
+      --mood-calm-ink: #274854;
+      --mood-resolute-bg: #e5dfd2;
+      --mood-resolute-ink: #383e39;
+
+      /* 3. Shared Foundation Tokens */
+      --positive: #2d6a42;
+      --positive-bg: #d8efe0;
+      --warning: #8f5822;
+      --warning-bg: #f2d4a7;
+      --error-bg: #f8e2e1;
+      --modal-backdrop: rgba(42, 48, 43, 0.56);
+      --focus: #366948;
+
+      /* Tighter Focused Tool Type Scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing Scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Page container */
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-lg);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--border-soft);
+    }
+
+    .title-block {
+      flex: 1 1 360px;
+      max-width: 65ch;
+    }
+
+    .kicker {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .page-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .page-subtitle {
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .name-control-wrap {
+      flex: 0 1 280px;
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Always-visible label */
+    .field-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+
+    .text-input, .select-input, .textarea-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .select-input {
+      padding-right: var(--space-xl);
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--on-surface-variant) 50%),
+                        linear-gradient(135deg, var(--on-surface-variant) 50%, transparent 50%);
+      background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%;
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+    }
+
+    .textarea-input {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .text-input:focus, .select-input:focus, .textarea-input:focus {
+      outline: none;
+      box-shadow: var(--focus-glow);
+    }
+
+    .helper-note {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Canopy Almanac Cycle Strip */
+    .season-strip {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .season-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .season-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--secondary);
+    }
+
+    .season-count {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-primary-container);
+      background-color: var(--primary-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+    }
+
+    .season-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .season-cell {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 var(--space-xs);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--space-xs);
+      background-color: var(--surface-container-high);
+      color: var(--secondary);
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .season-cell.is-prep {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 700;
+    }
+
+    .season-cell.is-peak {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+    }
+
+    /* Main Asymmetric Two-Column Tool Grid */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+      width: 100%;
+    }
+
+    .page-grid * {
+      min-width: 0;
+    }
+
+    .column-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Cards (Canopy flat loam vs single pale-leaf highlight) */
+    .card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      container-type: inline-size;
+    }
+
+    .card.is-interactive {
+      box-shadow: var(--shadow-soft);
+      transition: box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .card.is-leaf-highlight {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    /* Status Pill */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .status-pill.is-running {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .status-pill.is-paused {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .status-pill.is-positive {
+      background-color: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    .status-pill.is-warning {
+      background-color: var(--warning-bg);
+      color: var(--on-tertiary-container);
+    }
+
+    .status-pill.is-error {
+      background-color: var(--error-bg);
+      color: var(--error);
+    }
+
+    /* Interactive SVG Avocado Stage */
+    .avocado-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-sm) 0;
+    }
+
+    .avocado-button {
+      background: transparent;
+      border: 0;
+      padding: var(--space-xs);
+      border-radius: var(--rounded-lg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--dur-short) var(--ease-out);
+    }
+
+    .avocado-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .avocado-button:active {
+      transform: scale(0.98);
+    }
+
+    .avocado-svg {
+      width: min(268px, 100%);
+      height: auto;
+      display: block;
+      transform-origin: center 60%;
+    }
+
+    .avocado-svg.is-pulsing {
+      animation: avoPulse 2s var(--ease-in-out) infinite;
+    }
+
+    .avocado-svg.is-cheer {
+      animation: avoCheer 420ms var(--ease-out) 1;
+    }
+
+    @keyframes avoPulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.032);
+      }
+    }
+
+    @keyframes avoCheer {
+      0% {
+        transform: scale(1) rotate(0deg);
+      }
+      35% {
+        transform: scale(1.06) rotate(-3deg);
+      }
+      70% {
+        transform: scale(1.03) rotate(2deg);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    /* SVG Element Styling via Tokens */
+    .avo-shadow {
+      fill: var(--primary);
+      opacity: 0.14;
+    }
+
+    .avo-skin {
+      fill: var(--avocado-skin);
+      stroke: var(--avocado-skin-rim);
+      stroke-width: 3;
+    }
+
+    .avo-flesh {
+      fill: var(--avocado-flesh);
+    }
+
+    .avo-flesh-inner {
+      fill: var(--avocado-flesh-inner);
+    }
+
+    .avo-leaf {
+      fill: var(--avocado-leaf);
+    }
+
+    .avo-leaf-vein {
+      stroke: var(--avocado-leaf-vein);
+      stroke-width: 2;
+      stroke-linecap: round;
+      fill: none;
+    }
+
+    .avo-seed {
+      fill: var(--avocado-seed);
+      stroke: var(--avocado-seed-dark);
+      stroke-width: 3;
+    }
+
+    .avo-seed-highlight {
+      fill: var(--avocado-seed-highlight);
+      opacity: 0.55;
+    }
+
+    .avo-ring-track {
+      fill: none;
+      stroke: var(--avocado-seed-track);
+      stroke-width: 5;
+    }
+
+    .avo-ring-progress {
+      fill: none;
+      stroke: var(--avocado-seed-ring);
+      stroke-width: 5;
+      stroke-linecap: round;
+      transform: rotate(-90deg);
+      transform-origin: 140px 214px;
+      transition: stroke-dashoffset var(--dur-short) var(--ease-out);
+    }
+
+    .avo-eye {
+      fill: var(--on-surface);
+    }
+
+    .avo-eye-shine {
+      fill: var(--background);
+    }
+
+    .avo-happy-eye {
+      fill: none;
+      stroke: var(--on-surface);
+      stroke-width: 3.2;
+      stroke-linecap: round;
+    }
+
+    .avo-blush {
+      fill: var(--avocado-blush);
+      opacity: 0.72;
+    }
+
+    .avo-mouth {
+      fill: none;
+      stroke: var(--on-surface);
+      stroke-width: 2.8;
+      stroke-linecap: round;
+    }
+
+    .avo-timer-readout {
+      font-family: var(--font-label);
+      font-size: 31px;
+      font-weight: 600;
+      fill: var(--background);
+      text-anchor: middle;
+      dominant-baseline: central;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .avo-timer-sub {
+      font-family: var(--font-label);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      fill: var(--avocado-seed-ring);
+      text-anchor: middle;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      line-height: 1.2;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--on-primary-container);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+      transform: translateY(-1px);
+    }
+
+    .btn-accent {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: var(--border-soft);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--surface-container);
+    }
+
+    .btn-is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .btn-row.is-centered {
+      justify-content: center;
+    }
+
+    .btn-row-equal > .btn {
+      flex: 1 1 120px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    @container (min-width: 440px) {
+      .preset-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.875rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .preset-btn:hover {
+      background-color: var(--surface-container);
+      transform: translateY(-1px);
+    }
+
+    .preset-btn.is-selected {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .preset-sub {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    .adjust-panel {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .adjust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .adjust-nudge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .nudge-btn {
+      min-width: 48px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .nudge-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .custom-duration-field {
+      flex: 1 1 150px;
+    }
+
+    /* Inline Feedback Message */
+    .inline-feedback {
+      font-size: 0.875rem;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      display: none;
+    }
+
+    .inline-feedback.is-visible {
+      display: block;
+    }
+
+    .inline-feedback.is-error {
+      background-color: var(--error-bg);
+      color: var(--error);
+    }
+
+    .inline-feedback.is-success {
+      background-color: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    /* Audio & Notification Controls */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--border-soft);
+    }
+
+    .control-group:first-of-type {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .notif-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Quote Spotlight & Quote Board */
+    .spotlight-quote-box {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .quote-text-featured {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      line-height: 1.48;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .quote-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .quote-attribution {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+
+    .tag-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .tag-badge {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .tag-badge.is-source {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .tag-badge.mood-energetic {
+      background-color: var(--mood-energetic-bg);
+      color: var(--mood-energetic-ink);
+    }
+
+    .tag-badge.mood-fierce {
+      background-color: var(--mood-fierce-bg);
+      color: var(--mood-fierce-ink);
+    }
+
+    .tag-badge.mood-uplifting {
+      background-color: var(--mood-uplifting-bg);
+      color: var(--mood-uplifting-ink);
+    }
+
+    .tag-badge.mood-calm {
+      background-color: var(--mood-calm-bg);
+      color: var(--mood-calm-ink);
+    }
+
+    .tag-badge.mood-resolute {
+      background-color: var(--mood-resolute-bg);
+      color: var(--mood-resolute-ink);
+    }
+
+    /* Inject Custom Quote Drawer */
+    .drawer-panel {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-md);
+      border: var(--border-soft);
+    }
+
+    .drawer-panel.is-open {
+      display: flex;
+      animation: fadeSlideIn var(--dur-short) var(--ease-out) both;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Filter Strips */
+    .filter-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .pill-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .filter-pill {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: 0;
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .filter-pill:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .filter-pill.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Quote List */
+    .quote-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: var(--space-xs);
+    }
+
+    .quote-item {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border: var(--border-soft);
+      transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .quote-item:hover {
+      box-shadow: var(--shadow-soft);
+      transform: translateY(-1px);
+    }
+
+    .quote-item.is-selected {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .quote-item-text {
+      font-family: var(--font-headline);
+      font-size: 0.96875rem;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .quote-item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .mini-btn-group {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    .mini-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .mini-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .mini-btn.is-danger {
+      color: var(--error);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-xl) var(--space-md);
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Alert Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--modal-backdrop);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      z-index: 1000;
+    }
+
+    .modal-overlay.is-open {
+      display: flex;
+      animation: modalFade var(--dur-short) var(--ease-out) both;
+    }
+
+    @keyframes modalFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 540px;
+      background-color: var(--background);
+      color: var(--on-surface);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft-hover);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      animation: modalPop var(--dur-long) var(--ease-out) both;
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-hero {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .modal-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .modal-quote-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .icon-sm {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 880px) {
+      .page-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+
+      .card {
+        padding: var(--space-md);
+      }
+
+      .name-control-wrap {
+        flex: 1 1 100%;
+      }
+
+      .avocado-svg {
+        width: min(230px, 100%);
+      }
+
+      .quote-list {
+        max-height: 420px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Editable Name -->
+    <header class="page-header">
+      <div class="title-block">
+        <p class="kicker">Avocado Focus Studio</p>
+        <h1 class="page-title">Avocado Pomodoro Timer</h1>
+        <p class="page-subtitle">Timestamp-accurate study timer with expressive voice announcements and a curated anime, manhwa &amp; real-world quote board.</p>
+      </div>
+
+      <div class="name-control-wrap">
+        <label class="field-label" for="userNameInput">Your Name (alerts &amp; voice)</label>
+        <div class="input-row">
+          <input id="userNameInput" class="text-input" type="text" maxlength="32" value="Mari" autocomplete="given-name" oninput="handleNameInput(this.value)">
+        </div>
+        <p class="helper-note" id="nameSavedHint">Saved automatically as <strong id="displayUserName">Mari</strong>.</p>
+      </div>
+    </header>
+
+    <!-- Canopy Almanac Cycle Strip -->
+    <section class="season-strip" aria-label="Pomodoro session rhythm">
+      <div class="season-meta">
+        <span class="season-label">Daily Harvest Cycle</span>
+        <span class="season-count" id="completedSessionsBadge">0 focus sessions completed</span>
+      </div>
+      <div class="season-cells" id="cycleCellsContainer">
+        <span class="season-cell is-peak" title="Focus 1">F1</span>
+        <span class="season-cell is-prep" title="Short Break 1">B1</span>
+        <span class="season-cell" title="Focus 2">F2</span>
+        <span class="season-cell" title="Short Break 2">B2</span>
+        <span class="season-cell" title="Focus 3">F3</span>
+        <span class="season-cell" title="Short Break 3">B3</span>
+        <span class="season-cell" title="Focus 4">F4</span>
+        <span class="season-cell" title="Long Break">LB</span>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Tool Layout -->
+    <main class="page-grid">
+      <!-- Left Column: Avocado Timer + Voice/Alarm/Notification Controls -->
+      <div class="column-stack">
+        <!-- Single Featured Pale-Leaf Highlight Card -->
+        <section class="card is-leaf-highlight" aria-label="Interactive avocado timer">
+          <div class="card-header">
+            <h2 class="section-heading" id="timerModeHeading">Focus Session</h2>
+            <span class="status-pill" id="timerStatusPill">Ready</span>
+          </div>
+
+          <div class="avocado-stage">
+            <button type="button" class="avocado-button" id="avocadoToggleBtn" onclick="toggleTimerFromAvocado()" aria-label="Toggle timer start or pause">
+              <svg id="avocadoSvg" class="avocado-svg" viewBox="0 0 280 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="avoTitle">
+                <title id="avoTitle">Cute Avocado Timer Character</title>
+                <!-- Soft ground shadow -->
+                <ellipse class="avo-shadow" cx="140" cy="316" rx="76" ry="10"></ellipse>
+
+                <!-- Cute Sprout Leaf -->
+                <path class="avo-leaf" d="M140 42 C142 22, 165 10, 182 18 C176 36, 158 44, 140 42 Z"></path>
+                <path class="avo-leaf-vein" d="M143 40 Q159 27 173 21"></path>
+                <path class="avo-leaf" d="M138 42 C134 25, 117 18, 104 26 C112 40, 125 45, 138 42 Z"></path>
+
+                <!-- Avocado Outer Skin -->
+                <path class="avo-skin" d="M140 38 C178 38, 200 78, 212 122 C226 170, 244 196, 238 242 C231 290, 192 312, 140 312 C88 312, 49 290, 42 242 C36 196, 54 170, 68 122 C80 78, 102 38, 140 38 Z"></path>
+
+                <!-- Creamy Pale-Green Flesh -->
+                <path class="avo-flesh" d="M140 50 C172 50, 190 85, 201 126 C214 170, 230 194, 224 238 C218 280, 184 298, 140 298 C96 298, 62 280, 56 238 C50 194, 66 170, 79 126 C90 85, 108 50, 140 50 Z"></path>
+
+                <!-- Inner Flesh Glow -->
+                <path class="avo-flesh-inner" d="M140 62 C166 62, 181 94, 190 130 C201 170, 215 192, 210 232 C205 268, 177 284, 140 284 C103 284, 75 268, 70 232 C65 192, 79 170, 90 130 C99 94, 114 62, 140 62 Z"></path>
+
+                <!-- Cute Face Above Seed -->
+                <g id="avoFaceOpen">
+                  <circle class="avo-eye" cx="110" cy="108" r="8"></circle>
+                  <circle class="avo-eye-shine" cx="107" cy="105" r="2.7"></circle>
+                  <circle class="avo-eye" cx="170" cy="108" r="8"></circle>
+                  <circle class="avo-eye-shine" cx="167" cy="105" r="2.7"></circle>
+                </g>
+                <g id="avoFaceHappy" style="display: none;">
+                  <path class="avo-happy-eye" d="M101 110 Q110 100 119 110"></path>
+                  <path class="avo-happy-eye" d="M161 110 Q170 100 179 110"></path>
+                </g>
+
+                <!-- Rosy Blush Cheeks -->
+                <ellipse class="avo-blush" cx="93" cy="119" rx="10" ry="6"></ellipse>
+                <ellipse class="avo-blush" cx="187" cy="119" rx="10" ry="6"></ellipse>
+
+                <!-- Cute Smile -->
+                <path id="avoMouth" class="avo-mouth" d="M131 118 Q140 127 149 118"></path>
+
+                <!-- Avocado Seed & Countdown Inside Seed -->
+                <circle class="avo-seed" cx="140" cy="214" r="66"></circle>
+                <ellipse class="avo-seed-highlight" cx="116" cy="184" rx="18" ry="11" transform="rotate(-28 116 184)"></ellipse>
+
+                <!-- Progress Ring Around Seed Edge -->
+                <circle class="avo-ring-track" cx="140" cy="214" r="57"></circle>
+                <circle id="seedProgressRing" class="avo-ring-progress" cx="140" cy="214" r="57" stroke-dasharray="358.14" stroke-dashoffset="0"></circle>
+
+                <!-- Digital Countdown Centered Inside Seed -->
+                <text id="timerDisplaySvg" class="avo-timer-readout" x="140" y="210">25:00</text>
+                <text id="timerSubSvg" class="avo-timer-sub" x="140" y="238">FOCUS</text>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Primary Start / Pause / Reset Controls -->
+          <div class="btn-row btn-row-equal">
+            <button type="button" class="btn btn-primary" id="startBtn" onclick="startTimer()">
+              <i data-lucide="play" class="icon-sm" aria-hidden="true"></i>
+              <span>Start</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="pauseBtn" onclick="pauseTimer()" disabled>
+              <i data-lucide="pause" class="icon-sm" aria-hidden="true"></i>
+              <span>Pause</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="resetBtn" onclick="resetTimer()">
+              <i data-lucide="rotate-ccw" class="icon-sm" aria-hidden="true"></i>
+              <span>Reset</span>
+            </button>
+          </div>
+
+          <!-- Quick Presets -->
+          <div>
+            <span class="field-label">Quick Presets</span>
+            <div class="preset-grid" id="presetGrid">
+              <button type="button" class="preset-btn is-selected" data-preset="focus" onclick="selectPreset(25, 'Focus Session', 'focus', this)">
+                <span>25m</span>
+                <span class="preset-sub">Focus</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="longBreak" onclick="selectPreset(15, 'Long Break', 'longBreak', this)">
+                <span>15m</span>
+                <span class="preset-sub">Long Break</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="shortBreak" onclick="selectPreset(5, 'Short Break', 'shortBreak', this)">
+                <span>5m</span>
+                <span class="preset-sub">Short Break</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="quickTest" onclick="selectPreset(1, 'Quick Test', 'quickTest', this)">
+                <span>1m</span>
+                <span class="preset-sub">Quick Test</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Minute Adjustments & Custom Duration Input -->
+          <div class="adjust-panel">
+            <div>
+              <span class="field-label">Fine-Tune Minutes</span>
+              <div class="adjust-nudge-group">
+                <button type="button" class="nudge-btn" onclick="adjustMinutes(-5)">-5m</button>
+                <button type="button" class="nudge-btn" onclick="adjustMinutes(-1)">-1m</button>
+                <button type="button" class="nudge-btn" onclick="adjustMinutes(1)">+1m</button>
+                <button type="button" class="nudge-btn" onclick="adjustMinutes(5)">+5m</button>
+              </div>
+            </div>
+
+            <div class="adjust-row">
+              <div class="custom-duration-field">
+                <label class="field-label" for="customMinutesInput">Custom Duration (1–180 mins)</label>
+                <input id="customMinutesInput" class="text-input" type="number" min="1" max="180" step="1" value="25">
+              </div>
+              <button type="button" class="btn btn-primary" onclick="applyCustomDuration()">Set Duration</button>
+            </div>
+            <div class="inline-feedback" id="durationFeedback" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- Voice, Alarm & Browser Notifications Card -->
+        <section class="card is-interactive" aria-label="Voice, alarm and browser notifications">
+          <div class="card-header">
+            <h2 class="section-heading">Voice, Alarm &amp; Alerts</h2>
+            <span class="status-pill" id="voiceMoodBadge">Natural Voice</span>
+          </div>
+
+          <!-- Prominent Browser Notification Permission -->
+          <div class="control-group">
+            <span class="field-label">Browser Notifications</span>
+            <div class="notif-bar">
+              <button type="button" class="btn btn-accent" id="notifPermBtn" onclick="requestNotificationPermission()">
+                <i data-lucide="bell" class="icon-sm" aria-hidden="true"></i>
+                <span id="notifPermBtnText">Enable Browser Notifications</span>
+              </button>
+              <span class="status-pill" id="notifStatusPill">Checking…</span>
+            </div>
+            <p class="helper-note" id="notifHelpText">Receive an alert even when switching tabs or minimising your browser.</p>
+          </div>
+
+          <!-- Voice Selector & Controls -->
+          <div class="control-group">
+            <div>
+              <label class="field-label" for="voiceSelect">Voice Selector (Natural &amp; Human Voices Prioritised)</label>
+              <select id="voiceSelect" class="select-input" onchange="handleVoiceChange(this.value)">
+                <option value="">Detecting available device voices…</option>
+              </select>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="testVoiceAndAlarm()">
+                <i data-lucide="sparkles" class="icon-sm" aria-hidden="true"></i>
+                <span>Test Voice &amp; Alarm</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="voiceMuteBtn" onclick="toggleVoiceMute()">
+                <i data-lucide="volume-2" class="icon-sm" aria-hidden="true"></i>
+                <span id="voiceMuteLabel">Voice: On</span>
+              </button>
+            </div>
+            <div class="inline-feedback" id="audioFeedback" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Active Reward Quote & Expanded 30+ Quote Board -->
+      <div class="column-stack">
+        <!-- Next / Active Reward Quote Card -->
+        <section class="card is-interactive" aria-label="Selected reward quote">
+          <div class="card-header">
+            <h2 class="section-heading">Reward Quote Preview</h2>
+            <button type="button" class="btn btn-secondary" onclick="pickRandomQuote()">
+              <i data-lucide="shuffle" class="icon-sm" aria-hidden="true"></i>
+              <span>Randomise</span>
+            </button>
+          </div>
+
+          <div class="spotlight-quote-box">
+            <p class="quote-text-featured" id="spotlightQuoteText">“It always seems impossible until it’s done.”</p>
+            <div class="quote-meta-row">
+              <span class="quote-attribution" id="spotlightQuoteAuthor">— Nelson Mandela</span>
+              <div class="tag-cluster">
+                <span class="tag-badge is-source" id="spotlightQuoteSource">Real-World</span>
+                <span class="tag-badge mood-uplifting" id="spotlightQuoteMood">Uplifting</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" onclick="speakSpotlightQuote()">
+              <i data-lucide="volume-2" class="icon-sm" aria-hidden="true"></i>
+              <span>Read This Quote Aloud</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Expanded Famous & Anime/Manhwa Quote Board + Custom Quote Drawer -->
+        <section class="card is-interactive" aria-label="Curated and custom quote board">
+          <div class="card-header">
+            <div>
+              <h2 class="section-heading">Motivational Quote Board</h2>
+              <p class="helper-note" id="quoteCountNote">30 curated anime, manhwa &amp; real-world quotes</p>
+            </div>
+            <button type="button" class="btn btn-accent" id="toggleDrawerBtn" onclick="toggleCustomQuoteDrawer()" aria-expanded="false">
+              <i data-lucide="plus" class="icon-sm" aria-hidden="true"></i>
+              <span>Inject Custom Quote</span>
+            </button>
+          </div>
+
+          <!-- Expandable Inject Custom Quote Drawer -->
+          <div class="drawer-panel" id="customQuoteDrawer">
+            <div>
+              <label class="field-label" for="customQuoteText">Quote Text</label>
+              <textarea id="customQuoteText" class="textarea-input" maxlength="260" placeholder="Enter your inspiring quote…"></textarea>
+            </div>
+
+            <div class="drawer-grid">
+              <div>
+                <label class="field-label" for="customQuoteAuthor">Author / Character</label>
+                <input id="customQuoteAuthor" class="text-input" type="text" maxlength="60" placeholder="e.g. Sung Jin-Woo">
+              </div>
+              <div>
+                <label class="field-label" for="customQuoteSource">Series or Source</label>
+                <input id="customQuoteSource" class="text-input" type="text" maxlength="60" placeholder="e.g. Solo Leveling">
+              </div>
+              <div>
+                <label class="field-label" for="customQuoteMood">Emotion / Mood</label>
+                <select id="customQuoteMood" class="select-input">
+                  <option value="Energetic">Energetic</option>
+                  <option value="Fierce">Fierce</option>
+                  <option value="Uplifting">Uplifting</option>
+                  <option value="Calm">Calm</option>
+                  <option value="Resolute">Resolute</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="addCustomQuote()">Save Quote to Board</button>
+              <button type="button" class="btn btn-secondary" onclick="toggleCustomQuoteDrawer()">Close</button>
+            </div>
+            <div class="inline-feedback" id="customQuoteFeedback" role="status" aria-live="polite"></div>
+          </div>
+
+          <!-- Category & Mood Filters -->
+          <div class="filter-section">
+            <div>
+              <span class="field-label">Collection</span>
+              <div class="pill-strip" id="categoryFilterStrip">
+                <button type="button" class="filter-pill is-active" onclick="setCategoryFilter('all', this)">All</button>
+                <button type="button" class="filter-pill" onclick="setCategoryFilter('anime', this)">Anime &amp; Manhwa</button>
+                <button type="button" class="filter-pill" onclick="setCategoryFilter('real', this)">Real-World Icons</button>
+                <button type="button" class="filter-pill" onclick="setCategoryFilter('custom', this)">My Custom Quotes</button>
+              </div>
+            </div>
+
+            <div>
+              <span class="field-label">Mood &amp; Voice Tone</span>
+              <div class="pill-strip" id="moodFilterStrip">
+                <button type="button" class="filter-pill is-active" onclick="setMoodFilter('all', this)">All Moods</button>
+                <button type="button" class="filter-pill" onclick="setMoodFilter('Energetic', this)">Energetic</button>
+                <button type="button" class="filter-pill" onclick="setMoodFilter('Fierce', this)">Fierce</button>
+                <button type="button" class="filter-pill" onclick="setMoodFilter('Uplifting', this)">Uplifting</button>
+                <button type="button" class="filter-pill" onclick="setMoodFilter('Calm', this)">Calm</button>
+                <button type="button" class="filter-pill" onclick="setMoodFilter('Resolute', this)">Resolute</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quote List Container -->
+          <div class="quote-list" id="quoteListContainer"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Time's Up Alert Modal -->
+  <div class="modal-overlay" id="timesUpModal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="modal-dialog">
+      <div class="modal-hero">
+        <p class="kicker" id="modalSessionLabel">Session Complete</p>
+        <h2 class="modal-title" id="modalHeading">Time’s up, Mari!</h2>
+        <p class="helper-note" id="modalSubtext">Take a breath—your reward quote is ready.</p>
+      </div>
+
+      <div class="modal-quote-card">
+        <p class="quote-text-featured" id="modalQuoteText">“It always seems impossible until it’s done.”</p>
+        <div class="quote-meta-row">
+          <span class="quote-attribution" id="modalQuoteAuthor">— Nelson Mandela</span>
+          <div class="tag-cluster">
+            <span class="tag-badge is-source" id="modalQuoteSource">Real-World</span>
+            <span class="tag-badge mood-uplifting" id="modalQuoteMood">Uplifting</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="startBreakFromModal()">
+          <i data-lucide="coffee" class="icon-sm" aria-hidden="true"></i>
+          <span>Start 5m Break</span>
+        </button>
+        <button type="button" class="btn btn-accent" onclick="replayModalAnnouncement()">
+          <i data-lucide="volume-2" class="icon-sm" aria-hidden="true"></i>
+          <span>Replay Voice</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="closeTimesUpModal()">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // Curated 30+ quotes combining Anime/Manhwa and Real-World Icons
+    const CURATED_QUOTES = [
+      // Anime & Manhwa (16 quotes)
+      {
+        id: `q-sl-1`,
+        text: `If I don’t grow stronger right now, I’ll stay at the bottom forever. My only choice is to keep moving forward.`,
+        author: `Sung Jin-Woo`,
+        source: `Solo Leveling`,
+        category: `anime`,
+        mood: `Fierce`
+      },
+      {
+        id: `q-sl-2`,
+        text: `The system gave me a second chance, yet the sweat and effort that carried me here are entirely my own.`,
+        author: `Sung Jin-Woo`,
+        source: `Solo Leveling`,
+        category: `anime`,
+        mood: `Resolute`
+      },
+      {
+        id: `q-naruto-1`,
+        text: `Hard work is worthless for those that don’t believe in themselves.`,
+        author: `Naruto Uzumaki`,
+        source: `Naruto`,
+        category: `anime`,
+        mood: `Uplifting`
+      },
+      {
+        id: `q-naruto-2`,
+        text: `A dropout will beat a genius through hard work.`,
+        author: `Rock Lee`,
+        source: `Naruto`,
+        category: `anime`,
+        mood: `Energetic`
+      },
+      {
+        id: `q-naruto-3`,
+        text: `It’s not always possible to do what we want to do, but it’s important to believe in something before you actually do it.`,
+        author: `Might Guy`,
+        source: `Naruto`,
+        category: `anime`,
+        mood: `Energetic`
+      },
+      {
+        id: `q-aot-1`,
+        text: `Someone who cannot abandon everything cannot change anything.`,
+        author: `Armin Arlert`,
+        source: `Attack on Titan`,
+        category: `anime`,
+        mood: `Resolute`
+      },
+      {
+        id: `q-aot-2`,
+        text: `The only thing we’re allowed to do is believe that we won’t regret the choice we made.`,
+        author: `Levi Ackerman`,
+        source: `Attack on Titan`,
+        category: `anime`,
+        mood: `Calm`
+      },
+      {
+        id: `q-haikyuu-1`,
+        text: `It’s not over until we actually lose. As long as the ball hasn’t hit the floor, there’s still a chance!`,
+        author: `Shoyo Hinata`,
+        source: `Haikyuu!!`,
+        category: `anime`,
+        mood: `Energetic`
+      },
+      {
+        id: `q-haikyuu-2`,
+        text: `Daily habits and small, consistent repetitions are what build results you can trust under pressure.`,
+        author: `Shinsuke Kita`,
+        source: `Haikyuu!!`,
+        category: `anime`,
+        mood: `Calm`
+      },
+      {
+        id: `q-mha-1`,
+        text: `Go beyond—Plus Ultra! Push past every limit you thought held you back today.`,
+        author: `All Might`,
+        source: `My Hero Academia`,
+        category: `anime`,
+        mood: `Energetic`
+      },
+      {
+        id: `q-mha-2`,
+        text: `If you feel yourself hitting up against your limit, remember for what cause you clench your fists.`,
+        author: `Izuku Midoriya`,
+        source: `My Hero Academia`,
+        category: `anime`,
+        mood: `Fierce`
+      },
+      {
+        id: `q-jjk-1`,
+        text: `Dying to win and risking death to win are completely different things. Step in with full conviction.`,
+        author: `Satoru Gojo`,
+        source: `Jujutsu Kaisen`,
+        category: `anime`,
+        mood: `Fierce`
+      },
+      {
+        id: `q-jjk-2`,
+        text: `Small hurdles piling up are what turn preparation into mastery. Focus cleanly on the task right in front of you.`,
+        author: `Kento Nanami`,
+        source: `Jujutsu Kaisen`,
+        category: `anime`,
+        mood: `Calm`
+      },
+      {
+        id: `q-op-1`,
+        text: `If you don’t take risks, you can’t create a future!`,
+        author: `Monkey D. Luffy`,
+        source: `One Piece`,
+        category: `anime`,
+        mood: `Energetic`
+      },
+      {
+        id: `q-op-2`,
+        text: `When the world shoves you around, you just stand up and shove back. Making excuses won’t carry you forward.`,
+        author: `Roronoa Zoro`,
+        source: `One Piece`,
+        category: `anime`,
+        mood: `Fierce`
+      },
+      {
+        id: `q-ds-1`,
+        text: `Set your heart ablaze! Grit your teeth and look straight ahead—even when you feel tired, keep moving forward.`,
+        author: `Kyojuro Rengoku`,
+        source: `Demon Slayer`,
+        category: `anime`,
+        mood: `Fierce`
+      },
+      {
+        id: `q-ds-2`,
+        text: `No matter how many times you get knocked down, get back up and keep going, one steady breath at a time.`,
+        author: `Tanjiro Kamado`,
+        source: `Demon Slayer`,
+        category: `anime`,
+        mood: `Uplifting`
+      },
+      {
+        id: `q-orv-1`,
+        text: `Even if the story seems already written, the reader who refuses to give up can still rewrite the ending.`,
+        author: `Kim Dokja`,
+        source: `Omniscient Reader’s Viewpoint`,
+        category: `anime`,
+        mood: `Resolute`
+      },
+
+      // Famous Real-World Icons (14 quotes)
+      {
+        id: `q-rw-1`,
+        text: `It always seems impossible until it’s done.`,
+        author: `Nelson Mandela`,
+        source: `Real-World`,
+        category: `real`,
+        mood: `Uplifting`
+      },
+      {
+        id: `q-rw-2`,
+        text: `Nothing will work unless you do.`,
+        author: `Maya Angelou`,
+        source: `Real-World`,
+        category: `real`,
+        mood: `Resolute`
+      },
+      {
+        id: `q-rw-3`,
+        text: `You may encounter many defeats, but you must not be defeated.`,
+        author: `Maya Angelou`,
+        source: `Real-World`,
+        category: `real`,
+        mood: `Uplifting`
+      },
+      {
+        id: `q-rw-4`,
+        text: `It’s not that I’m so smart; it’s just that I stay with problems longer.`,
+        author: `Albert Einstein`,
+        source: `Real-World`,
+        category: `real`,
+        mood: `Calm`
+      },
+      {
+        id: `q-rw-5`,
+        text: `The future belongs to those who believe in the beauty of their dreams.`,
+        author: `Eleanor Roosevelt`,
+        source: `Real-World`,
+        category: `real`,
+        mood: `Uplifting`
+      },
+      {
+        id: `q-rw-6`,
+        text: `Success is not final, failure is not fatal: it is the courage to continue that counts.`,
+        author: `Winston Churchill`,
+        source: `Real-World`,
+        category: `real`,
+        mood: `Resolute`
+      },
+      {
+        id: `q-rw-7`,
+        text: `You have power over your mind—not outside events. Realise this, and you will find strength.`,
+        author: `Marcus Aurelius`,
+        source: `Real-World`,
+        category: `real`,
+        mood: `Calm`
+      },
+      {
+        id: `q-rw-8`,
+        text: `Nothing in life is to be feared, it is only to be understood. Now is the time to understand more, so that we may fear less.`,
+        author: `Marie Curie`,
+        source: `Real-World`,
+        category: `real`,
+        mood: `Calm`
+      },
+      {
+        id: `q-rw-9`,
+        text: `Long-term consistency trumps short-term intensity. Pray for the strength to endure a difficult challenge.`,
+        author: `Bruce Lee`,
+        source: `Real-World`,
+        category: `real`,
+        mood: `Fierce`
+      },
+      {
+        id: `q-rw-10`,
+        text: `A champion is defined not by their wins, but by how they recover when they fall.`,
+        author: `Serena Williams`,
+        source: `Real-World`,
+        category: `real`,
+        mood: `Energetic`
+      },
+      {
+        id: `q-rw-11`,
+        text: `Don’t count the days; make the days count!`,
+        author: `Muhammad Ali`,
+        source: `Real-World`,
+        category: `real`,
+        mood: `Energetic`
+      },
+      {
+        id: `q-rw-12`,
+        text: `Luck is what happens when preparation meets opportunity.`,
+        author: `Seneca`,
+        source: `Real-World`,
+        category: `real`,
+        mood: `Calm`
+      },
+      {
+        id: `q-rw-13`,
+        text: `One child, one teacher, one book, and one pen can change the world.`,
+        author: `Malala Yousafzai`,
+        source: `Real-World`,
+        category: `real`,
+        mood: `Uplifting`
+      },
+      {
+        id: `q-rw-14`,
+        text: `Feet, what do I need you for when I have wings to fly?`,
+        author: `Frida Kahlo`,
+        source: `Real-World`,
+        category: `real`,
+        mood: `Uplifting`
+      }
+    ];
+
+    const MOOD_PROSODY = {
+      Energetic: { rate: 1.08, pitch: 1.13, pauseMs: 145 },
+      Fierce:    { rate: 1.03, pitch: 0.96, pauseMs: 210 },
+      Uplifting: { rate: 0.99, pitch: 1.09, pauseMs: 195 },
+      Calm:      { rate: 0.92, pitch: 0.98, pauseMs: 270 },
+      Resolute:  { rate: 0.97, pitch: 1.01, pauseMs: 220 }
+    };
+
+    const SEED_CIRCUMFERENCE = 358.14;
+
+    const appState = {
+      userName: `Mari`,
+      modeKey: `focus`,
+      modeLabel: `Focus Session`,
+      durationMinutes: 25,
+      totalDurationMs: 25 * 60 * 1000,
+      remainingMs: 25 * 60 * 1000,
+      targetEndTime: null,
+      isRunning: false,
+      completedFocusCount: 0,
+      voiceMuted: false,
+      selectedVoiceURI: ``,
+      selectedQuoteId: `q-rw-1`,
+      categoryFilter: `all`,
+      moodFilter: `all`,
+      customQuotes: []
+    };
+
+    let timerIntervalId = null;
+    let availableVoices = [];
+    let speechTimeoutIds = [];
+    let audioCtx = null;
+    let lastCompletedQuote = CURATED_QUOTES[18];
+
+    function getAllQuotes() {
+      return [...appState.customQuotes, ...CURATED_QUOTES];
+    }
+
+    function getSafeUserName() {
+      const trimmed = (appState.userName || ``).trim();
+      return trimmed.length > 0 ? trimmed : `Mari`;
+    }
+
+    function getSelectedQuote() {
+      const all = getAllQuotes();
+      const found = all.find(function (q) { return q.id === appState.selectedQuoteId; });
+      return found || all[0];
+    }
+
+    async function persistState() {
+      const payload = {
+        userName: appState.userName,
+        modeKey: appState.modeKey,
+        modeLabel: appState.modeLabel,
+        durationMinutes: appState.durationMinutes,
+        completedFocusCount: appState.completedFocusCount,
+        voiceMuted: appState.voiceMuted,
+        selectedVoiceURI: appState.selectedVoiceURI,
+        selectedQuoteId: appState.selectedQuoteId,
+        customQuotes: appState.customQuotes
+      };
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(payload);
+        } catch (err) {
+          // Graceful no-op if host temporarily rejects
+        }
+      }
+    }
+
+    async function restoreSavedState() {
+      const saved = window.notebookAppApi ? await window.notebookAppApi.getAppState() : null;
+      if (!saved || typeof saved !== `object`) return;
+
+      if (typeof saved.userName === `string` && saved.userName.trim().length > 0) {
+        appState.userName = saved.userName;
+      }
+      if (typeof saved.modeKey === `string`) appState.modeKey = saved.modeKey;
+      if (typeof saved.modeLabel === `string`) appState.modeLabel = saved.modeLabel;
+      if (typeof saved.durationMinutes === `number` && saved.durationMinutes >= 1 && saved.durationMinutes <= 180) {
+        appState.durationMinutes = saved.durationMinutes;
+        appState.totalDurationMs = saved.durationMinutes * 60 * 1000;
+        appState.remainingMs = appState.totalDurationMs;
+      }
+      if (typeof saved.completedFocusCount === `number` && saved.completedFocusCount >= 0) {
+        appState.completedFocusCount = saved.completedFocusCount;
+      }
+      if (typeof saved.voiceMuted === `boolean`) {
+        appState.voiceMuted = saved.voiceMuted;
+      }
+      if (typeof saved.selectedVoiceURI === `string`) {
+        appState.selectedVoiceURI = saved.selectedVoiceURI;
+      }
+      if (typeof saved.selectedQuoteId === `string`) {
+        appState.selectedQuoteId = saved.selectedQuoteId;
+      }
+      if (Array.isArray(saved.customQuotes)) {
+        appState.customQuotes = saved.customQuotes.filter(function (q) {
+          return q && typeof q.text === `string` && typeof q.author === `string`;
+        });
+      }
+    }
+
+    /* ── Formatting & Timer UI ── */
+    function formatMs(ms) {
+      const totalSeconds = Math.ceil(Math.max(0, ms) / 1000);
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      const mm = String(mins).padStart(2, `0`);
+      const ss = String(secs).padStart(2, `0`);
+      return `${mm}:${ss}`;
+    }
+
+    function updateBrowserTitle() {
+      const timeText = formatMs(appState.remainingMs);
+      if (appState.isRunning) {
+        document.title = `${timeText} • ${appState.modeLabel} — Avocado Timer`;
+      } else if (appState.remainingMs === 0) {
+        document.title = `Time’s up, ${getSafeUserName()}! — Avocado Timer`;
+      } else if (appState.remainingMs < appState.totalDurationMs) {
+        document.title = `Paused ${timeText} — Avocado Timer`;
+      } else {
+        document.title = `Avocado Pomodoro Timer`;
+      }
+    }
+
+    function updateAvocadoExpression(stateType) {
+      const svg = document.getElementById(`avocadoSvg`);
+      const faceOpen = document.getElementById(`avoFaceOpen`);
+      const faceHappy = document.getElementById(`avoFaceHappy`);
+      const mouth = document.getElementById(`avoMouth`);
+
+      if (svg) {
+        svg.classList.toggle(`is-pulsing`, appState.isRunning);
+      }
+
+      if (stateType === `happy`) {
+        if (faceOpen) faceOpen.style.display = `none`;
+        if (faceHappy) faceHappy.style.display = `block`;
+        if (mouth) mouth.setAttribute(`d`, `M129 117 Q140 130 151 117`);
+      } else {
+        if (faceOpen) faceOpen.style.display = `block`;
+        if (faceHappy) faceHappy.style.display = `none`;
+        if (mouth) mouth.setAttribute(`d`, `M131 118 Q140 127 149 118`);
+      }
+    }
+
+    function renderTimerUI() {
+      const timeStr = formatMs(appState.remainingMs);
+      const timerDisplaySvg = document.getElementById(`timerDisplaySvg`);
+      const timerSubSvg = document.getElementById(`timerSubSvg`);
+      const ring = document.getElementById(`seedProgressRing`);
+      const heading = document.getElementById(`timerModeHeading`);
+      const statusPill = document.getElementById(`timerStatusPill`);
+      const startBtn = document.getElementById(`startBtn`);
+      const pauseBtn = document.getElementById(`pauseBtn`);
+      const customInput = document.getElementById(`customMinutesInput`);
+
+      if (timerDisplaySvg) timerDisplaySvg.textContent = timeStr;
+      if (timerSubSvg) {
+        const shortTag = appState.modeKey === `focus`
+          ? `FOCUS`
+          : appState.modeKey === `longBreak`
+            ? `LONG BREAK`
+            : appState.modeKey === `shortBreak`
+              ? `SHORT BREAK`
+              : appState.modeKey === `quickTest`
+                ? `QUICK TEST`
+                : `CUSTOM`;
+        timerSubSvg.textContent = shortTag;
+      }
+
+      if (ring) {
+        const ratio = appState.totalDurationMs > 0
+          ? Math.max(0, Math.min(1, appState.remainingMs / appState.totalDurationMs))
+          : 0;
+        const offset = SEED_CIRCUMFERENCE * (1 - ratio);
+        ring.setAttribute(`stroke-dashoffset`, offset.toFixed(2));
+      }
+
+      if (heading) heading.textContent = appState.modeLabel;
+
+      if (statusPill) {
+        statusPill.classList.remove(`is-running`, `is-paused`);
+        if (appState.isRunning) {
+          statusPill.textContent = `Active`;
+          statusPill.classList.add(`is-running`);
+        } else if (appState.remainingMs === 0) {
+          statusPill.textContent = `Complete`;
+        } else if (appState.remainingMs < appState.totalDurationMs) {
+          statusPill.textContent = `Paused`;
+          statusPill.classList.add(`is-paused`);
+        } else {
+          statusPill.textContent = `Ready`;
+        }
+      }
+
+      if (startBtn) startBtn.disabled = appState.isRunning || appState.remainingMs <= 0;
+      if (pauseBtn) pauseBtn.disabled = !appState.isRunning;
+      if (customInput && document.activeElement !== customInput) {
+        customInput.value = String(appState.durationMinutes);
+      }
+
+      const isBreakOrDone = appState.modeKey === `shortBreak` || appState.modeKey === `longBreak` || appState.remainingMs === 0;
+      updateAvocadoExpression(isBreakOrDone ? `happy` : `open`);
+      updatePresetSelectionUI();
+      updateBrowserTitle();
+    }
+
+    function updatePresetSelectionUI() {
+      const buttons = document.querySelectorAll(`#presetGrid .preset-btn`);
+      buttons.forEach(function (btn) {
+        const key = btn.getAttribute(`data-preset`);
+        btn.classList.toggle(`is-selected`, key === appState.modeKey);
+      });
+    }
+
+    function renderCycleStrip() {
+      const badge = document.getElementById(`completedSessionsBadge`);
+      const cellsContainer = document.getElementById(`cycleCellsContainer`);
+      const count = appState.completedFocusCount;
+
+      if (badge) {
+        badge.textContent = count === 1
+          ? `1 focus session completed`
+          : `${count} focus sessions completed`;
+      }
+
+      if (!cellsContainer) return;
+      const cyclePos = count % 4;
+      const cells = [
+        { label: `F1`, title: `Focus 1`, active: cyclePos >= 1 || (cyclePos === 0 && count > 0) },
+        { label: `B1`, title: `Short Break 1`, prep: cyclePos >= 1 || (cyclePos === 0 && count > 0) },
+        { label: `F2`, title: `Focus 2`, active: cyclePos >= 2 || (cyclePos === 0 && count > 0) },
+        { label: `B2`, title: `Short Break 2`, prep: cyclePos >= 2 || (cyclePos === 0 && count > 0) },
+        { label: `F3`, title: `Focus 3`, active: cyclePos >= 3 || (cyclePos === 0 && count > 0) },
+        { label: `B3`, title: `Short Break 3`, prep: cyclePos >= 3 || (cyclePos === 0 && count > 0) },
+        { label: `F4`, title: `Focus 4`, active: cyclePos === 0 && count > 0 },
+        { label: `LB`, title: `Long Break`, prep: cyclePos === 0 && count > 0 }
+      ];
+
+      cellsContainer.innerHTML = cells.map(function (c, idx) {
+        let cls = `season-cell`;
+        if (c.active) cls += ` is-peak`;
+        else if (c.prep) cls += ` is-prep`;
+        else if (idx === cyclePos * 2 && appState.isRunning && appState.modeKey === `focus`) cls += ` is-peak`;
+        return `<span class="${cls}" title="${c.title}">${c.label}</span>`;
+      }).join(``);
+    }
+
+    /* ── Timer Core (Timestamp-Accurate) ── */
+    function clearTimerLoop() {
+      if (timerIntervalId !== null) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+    }
+
+    function tickTimer() {
+      if (!appState.isRunning || appState.targetEndTime === null) return;
+      const now = Date.now();
+      const left = Math.max(0, appState.targetEndTime - now);
+      appState.remainingMs = left;
+      renderTimerUI();
+
+      if (left <= 0) {
+        handleTimerCompleted();
+      }
+    }
+
+    function startTimer() {
+      if (appState.isRunning) return;
+      if (appState.remainingMs <= 0) {
+        appState.remainingMs = appState.totalDurationMs;
+      }
+      ensureAudioContextUnlocked();
+      appState.isRunning = true;
+      appState.targetEndTime = Date.now() + appState.remainingMs;
+      clearTimerLoop();
+      timerIntervalId = setInterval(tickTimer, 200);
+      renderTimerUI();
+      renderCycleStrip();
+    }
+
+    function pauseTimer() {
+      if (!appState.isRunning) return;
+      if (appState.targetEndTime !== null) {
+        appState.remainingMs = Math.max(0, appState.targetEndTime - Date.now());
+      }
+      appState.isRunning = false;
+      appState.targetEndTime = null;
+      clearTimerLoop();
+      renderTimerUI();
+      renderCycleStrip();
+    }
+
+    function resetTimer() {
+      appState.isRunning = false;
+      appState.targetEndTime = null;
+      clearTimerLoop();
+      appState.remainingMs = appState.totalDurationMs;
+      renderTimerUI();
+      renderCycleStrip();
+    }
+
+    function toggleTimerFromAvocado() {
+      const svg = document.getElementById(`avocadoSvg`);
+      if (svg) {
+        svg.classList.remove(`is-cheer`);
+        void svg.offsetWidth;
+        svg.classList.add(`is-cheer`);
+      }
+      if (appState.isRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function selectPreset(minutes, label, key) {
+      appState.isRunning = false;
+      appState.targetEndTime = null;
+      clearTimerLoop();
+      appState.modeKey = key;
+      appState.modeLabel = label;
+      appState.durationMinutes = minutes;
+      appState.totalDurationMs = minutes * 60 * 1000;
+      appState.remainingMs = appState.totalDurationMs;
+      showFeedback(`durationFeedback`, ``, ``);
+      renderTimerUI();
+      renderCycleStrip();
+      persistState();
+    }
+
+    function adjustMinutes(delta) {
+      const nextMins = Math.max(1, Math.min(180, appState.durationMinutes + delta));
+      appState.isRunning = false;
+      appState.targetEndTime = null;
+      clearTimerLoop();
+      appState.modeKey = `custom`;
+      appState.modeLabel = `Custom Timer`;
+      appState.durationMinutes = nextMins;
+      appState.totalDurationMs = nextMins * 60 * 1000;
+      appState.remainingMs = appState.totalDurationMs;
+      showFeedback(`durationFeedback`, `Adjusted timer to ${nextMins} minute${nextMins === 1 ? `` : `s`}.`, `is-success`);
+      renderTimerUI();
+      persistState();
+    }
+
+    function applyCustomDuration() {
+      const input = document.getElementById(`customMinutesInput`);
+      if (!input) return;
+      const val = parseInt(input.value, 10);
+      if (Number.isNaN(val) || val < 1 || val > 180) {
+        showFeedback(`durationFeedback`, `Please enter a whole number between 1 and 180 minutes.`, `is-error`);
+        return;
+      }
+      appState.isRunning = false;
+      appState.targetEndTime = null;
+      clearTimerLoop();
+      appState.modeKey = `custom`;
+      appState.modeLabel = `Custom Timer`;
+      appState.durationMinutes = val;
+      appState.totalDurationMs = val * 60 * 1000;
+      appState.remainingMs = appState.totalDurationMs;
+      showFeedback(`durationFeedback`, `Duration set to ${val} minute${val === 1 ? `` : `s`}.`, `is-success`);
+      renderTimerUI();
+      persistState();
+    }
+
+    function handleTimerCompleted() {
+      appState.isRunning = false;
+      appState.targetEndTime = null;
+      appState.remainingMs = 0;
+      clearTimerLoop();
+
+      if (appState.modeKey === `focus` || appState.modeKey === `custom`) {
+        appState.completedFocusCount += 1;
+      }
+
+      renderTimerUI();
+      renderCycleStrip();
+      persistState();
+
+      const rewardQuote = pickNextRewardQuote();
+      lastCompletedQuote = rewardQuote;
+
+      playAlarmChime();
+      sendBrowserNotification(rewardQuote);
+      openTimesUpModal(rewardQuote);
+      announceCompletionWithQuote(rewardQuote);
+    }
+
+    /* ── Editable User Name ── */
+    function handleNameInput(value) {
+      appState.userName = value;
+      const displayEl = document.getElementById(`displayUserName`);
+      if (displayEl) {
+        displayEl.textContent = getSafeUserName();
+      }
+      updateBrowserTitle();
+      persistState();
+    }
+
+    function renderUserNameField() {
+      const input = document.getElementById(`userNameInput`);
+      const displayEl = document.getElementById(`displayUserName`);
+      if (input) input.value = appState.userName;
+      if (displayEl) displayEl.textContent = getSafeUserName();
+    }
+
+    /* ── Web Audio API Pleasant Alarm Chime ── */
+    function ensureAudioContextUnlocked() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === `suspended`) {
+        audioCtx.resume().catch(function () {});
+      }
+      return audioCtx;
+    }
+
+    function playAlarmChime() {
+      const ctx = ensureAudioContextUnlocked();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      // Warm major-9th ascending botanical chime (C5, E5, G5, D6, G6)
+      const notes = [
+        { freq: 523.25, offset: 0.00, dur: 0.55 },
+        { freq: 659.25, offset: 0.14, dur: 0.55 },
+        { freq: 783.99, offset: 0.28, dur: 0.60 },
+        { freq: 1174.66, offset: 0.44, dur: 0.75 },
+        { freq: 1046.50, offset: 0.64, dur: 0.90 }
+      ];
+
+      notes.forEach(function (n) {
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = `sine`;
+        osc.frequency.setValueAtTime(n.freq, now + n.offset);
+
+        overtone.type = `triangle`;
+        overtone.frequency.setValueAtTime(n.freq * 2, now + n.offset);
+
+        const overtoneGain = ctx.createGain();
+        overtoneGain.gain.setValueAtTime(0.08, now + n.offset);
+
+        gain.gain.setValueAtTime(0.0001, now + n.offset);
+        gain.gain.linearRampToValueAtTime(0.18, now + n.offset + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.offset + n.dur);
+
+        osc.connect(gain);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now + n.offset);
+        overtone.start(now + n.offset);
+        osc.stop(now + n.offset + n.dur + 0.05);
+        overtone.stop(now + n.offset + n.dur + 0.05);
+      });
+    }
+
+    /* ── Browser Notifications ── */
+    function updateNotificationStatusUI() {
+      const pill = document.getElementById(`notifStatusPill`);
+      const btn = document.getElementById(`notifPermBtn`);
+      const btnText = document.getElementById(`notifPermBtnText`);
+      const help = document.getElementById(`notifHelpText`);
+
+      if (!pill || !btn || !btnText) return;
+      pill.classList.remove(`is-positive`, `is-warning`, `is-error`);
+
+      if (typeof Notification === `undefined`) {
+        pill.textContent = `Unavailable`;
+        pill.classList.add(`is-warning`);
+        btn.disabled = true;
+        btnText.textContent = `Notifications Unsupported Here`;
+        if (help) help.textContent = `This browser frame does not expose desktop notifications; the in-page modal & chime will alert you instead.`;
+        return;
+      }
+
+      const perm = Notification.permission;
+      if (perm === `granted`) {
+        pill.textContent = `Allowed`;
+        pill.classList.add(`is-positive`);
+        btnText.textContent = `Notifications Enabled`;
+        if (help) help.textContent = `You will receive a desktop/mobile notification whenever a session finishes.`;
+      } else if (perm === `denied`) {
+        pill.textContent = `Blocked`;
+        pill.classList.add(`is-error`);
+        btnText.textContent = `Permission Blocked`;
+        if (help) help.textContent = `Notifications are blocked in your browser site settings. Re-enable them in the address bar if needed.`;
+      } else {
+        pill.textContent = `Not Enabled`;
+        pill.classList.add(`is-warning`);
+        btnText.textContent = `Enable Browser Notifications`;
+        if (help) help.textContent = `Click to allow browser notifications when your Avocado timer reaches 00:00.`;
+      }
+    }
+
+    async function requestNotificationPermission() {
+      if (typeof Notification === `undefined`) {
+        updateNotificationStatusUI();
+        return;
+      }
+      try {
+        await Notification.requestPermission();
+      } catch (err) {
+        // Ignore if blocked by sandbox policy
+      }
+      updateNotificationStatusUI();
+    }
+
+    function sendBrowserNotification(quote) {
+      if (typeof Notification === `undefined` || Notification.permission !== `granted`) return;
+      try {
+        const name = getSafeUserName();
+        new Notification(`Time’s up, ${name}!`, {
+          body: `“${quote.text}” — ${quote.author} (${quote.source})`
+        });
+      } catch (err) {
+        // Safe fallback if browser blocks Notification constructor
+      }
+    }
+
+    /* ── Expressive Web Speech API (speechSynthesis) ── */
+    function scoreVoiceNaturalness(voice) {
+      const name = (voice.name || ``).toLowerCase();
+      const lang = (voice.lang || ``).toLowerCase();
+      let score = 0;
+
+      if (lang.startsWith(`en`)) score += 100;
+      else return -200;
+
+      if (lang === `en-gb`) score += 18;
+      else if (lang === `en-au`) score += 12;
+      else if (lang === `en-us`) score += 10;
+
+      if (name.includes(`natural`) || name.includes(`neural`) || name.includes(`online`)) score += 70;
+      if (name.includes(`google`)) score += 50;
+      if (name.includes(`enhanced`) || name.includes(`premium`) || name.includes(`wavenet`)) score += 40;
+      if (name.includes(`siri`)) score += 35;
+
+      const highQualityNames = [
+        `libby`, `sonia`, `ryan`, `maisie`, `aria`, `jenny`, `guy`,
+        `samantha`, `daniel`, `serena`, `kate`, `oliver`, `ava`, `allison`, `clara`
+      ];
+      if (highQualityNames.some(function (n) { return name.includes(n); })) {
+        score += 25;
+      }
+
+      if (name.includes(`espeak`) || name.includes(`festival`) || name.includes(`compact`) || name.includes(`robot`)) {
+        score -= 60;
+      }
+      if (voice.localService === false) {
+        score += 12;
+      }
+      return score;
+    }
+
+    function populateVoices() {
+      const select = document.getElementById(`voiceSelect`);
+      if (!select) return;
+
+      if (!(`speechSynthesis` in window)) {
+        select.innerHTML = `<option value="">Speech synthesis unavailable in this browser</option>`;
+        select.disabled = true;
+        return;
+      }
+
+      const rawVoices = window.speechSynthesis.getVoices() || [];
+      if (rawVoices.length === 0) {
+        select.innerHTML = `<option value="">Default System Voice</option>`;
+        return;
+      }
+
+      const englishVoices = rawVoices
+        .filter(function (v) { return (v.lang || ``).toLowerCase().startsWith(`en`); })
+        .sort(function (a, b) { return scoreVoiceNaturalness(b) - scoreVoiceNaturalness(a); });
+
+      const listToUse = englishVoices.length > 0 ? englishVoices : rawVoices;
+      availableVoices = listToUse;
+
+      select.innerHTML = listToUse.map(function (v, idx) {
+        const qualityTag = scoreVoiceNaturalness(v) >= 145 ? ` ★ Natural` : ``;
+        const label = `${v.name} (${v.lang})${qualityTag}`;
+        return `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(label)}</option>`;
+      }).join(``);
+
+      const savedExists = listToUse.some(function (v) { return v.voiceURI === appState.selectedVoiceURI; });
+      if (savedExists) {
+        select.value = appState.selectedVoiceURI;
+      } else if (listToUse.length > 0) {
+        appState.selectedVoiceURI = listToUse[0].voiceURI;
+        select.value = appState.selectedVoiceURI;
+      }
+    }
+
+    function getActiveVoice() {
+      if (availableVoices.length === 0) return null;
+      return availableVoices.find(function (v) { return v.voiceURI === appState.selectedVoiceURI; }) || availableVoices[0];
+    }
+
+    function handleVoiceChange(uri) {
+      appState.selectedVoiceURI = uri;
+      persistState();
+      showFeedback(`audioFeedback`, `Voice updated. Click “Test Voice & Alarm” to preview.`, `is-success`);
+    }
+
+    function toggleVoiceMute() {
+      appState.voiceMuted = !appState.voiceMuted;
+      if (appState.voiceMuted) {
+        cancelSpeechQueue();
+      }
+      renderVoiceMuteUI();
+      persistState();
+    }
+
+    function renderVoiceMuteUI() {
+      const btn = document.getElementById(`voiceMuteBtn`);
+      const label = document.getElementById(`voiceMuteLabel`);
+      if (!btn || !label) return;
+      btn.classList.toggle(`btn-is-active`, !appState.voiceMuted);
+      label.textContent = appState.voiceMuted ? `Voice: Muted` : `Voice: On`;
+    }
+
+    function cancelSpeechQueue() {
+      speechTimeoutIds.forEach(function (id) { clearTimeout(id); });
+      speechTimeoutIds = [];
+      if (`speechSynthesis` in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function splitIntoNaturalClauses(text) {
+      const cleaned = text.replace(/\s+/g, ` `).trim();
+      const parts = cleaned.match(/[^.!?;—]+[.!?;—]*/g) || [cleaned];
+      return parts.map(function (p) { return p.trim(); }).filter(function (p) { return p.length > 0; });
+    }
+
+    function speakSequence(segments) {
+      if (appState.voiceMuted || !(`speechSynthesis` in window)) return;
+      cancelSpeechQueue();
+
+      const chosenVoice = getActiveVoice();
+      let index = 0;
+
+      function speakNext() {
+        if (index >= segments.length) return;
+        const seg = segments[index];
+        index += 1;
+
+        const utt = new SpeechSynthesisUtterance(seg.text);
+        if (chosenVoice) utt.voice = chosenVoice;
+        utt.lang = chosenVoice ? chosenVoice.lang : `en-GB`;
+        utt.rate = seg.rate;
+        utt.pitch = seg.pitch;
+        utt.volume = 1;
+
+        utt.onend = function () {
+          if (index < segments.length) {
+            const tid = setTimeout(speakNext, seg.pauseAfterMs || 180);
+            speechTimeoutIds.push(tid);
+          }
+        };
+
+        utt.onerror = function () {
+          if (index < segments.length) {
+            const tid = setTimeout(speakNext, 120);
+            speechTimeoutIds.push(tid);
+          }
+        };
+
+        window.speechSynthesis.speak(utt);
+      }
+
+      speakNext();
+    }
+
+    function buildExpressiveSegments(includeGreeting, quote) {
+      const moodCfg = MOOD_PROSODY[quote.mood] || MOOD_PROSODY.Uplifting;
+      const segments = [];
+
+      if (includeGreeting) {
+        const name = getSafeUserName();
+        segments.push({
+          text: `Time’s up, ${name}!`,
+          rate: 1.03,
+          pitch: 1.11,
+          pauseAfterMs: 290
+        });
+      }
+
+      const clauses = splitIntoNaturalClauses(quote.text);
+      clauses.forEach(function (clause, idx) {
+        const endsExcited = clause.endsWith(`!`);
+        const pitchNudge = endsExcited ? 0.04 : (idx % 2 === 1 ? -0.02 : 0.01);
+        segments.push({
+          text: clause,
+          rate: moodCfg.rate,
+          pitch: Math.max(0.7, Math.min(1.5, moodCfg.pitch + pitchNudge)),
+          pauseAfterMs: moodCfg.pauseMs
+        });
+      });
+
+      segments.push({
+        text: `${quote.author}, ${quote.source}.`,
+        rate: Math.max(0.85, moodCfg.rate - 0.06),
+        pitch: 0.98,
+        pauseAfterMs: 0
+      });
+
+      return segments;
+    }
+
+    function announceCompletionWithQuote(quote) {
+      const badge = document.getElementById(`voiceMoodBadge`);
+      if (badge) badge.textContent = `${quote.mood} Tone`;
+      if (appState.voiceMuted) return;
+      const segments = buildExpressiveSegments(true, quote);
+      speakSequence(segments);
+    }
+
+    function speakSpotlightQuote() {
+      const quote = getSelectedQuote();
+      if (appState.voiceMuted) {
+        showFeedback(`audioFeedback`, `Voice is currently muted. Toggle “Voice: On” to hear quotes aloud.`, `is-error`);
+        return;
+      }
+      const badge = document.getElementById(`voiceMoodBadge`);
+      if (badge) badge.textContent = `${quote.mood} Tone`;
+      showFeedback(`audioFeedback`, `Reading “${quote.author}” with ${quote.mood.toLowerCase()} pacing…`, `is-success`);
+      speakSequence(buildExpressiveSegments(false, quote));
+    }
+
+    function testVoiceAndAlarm() {
+      ensureAudioContextUnlocked();
+      playAlarmChime();
+      const quote = getSelectedQuote();
+      if (appState.voiceMuted) {
+        showFeedback(`audioFeedback`, `Alarm chime played. Voice is muted—unmute to test voice announcements.`, `is-success`);
+        return;
+      }
+      showFeedback(`audioFeedback`, `Testing chime and ${quote.mood.toLowerCase()} voice announcement for ${getSafeUserName()}…`, `is-success`);
+      setTimeout(function () {
+        announceCompletionWithQuote(quote);
+      }, 650);
+    }
+
+    /* ── Quote Board, Filtering & Custom Quote Injection ── */
+    function getMoodClass(mood) {
+      const map = {
+        Energetic: `mood-energetic`,
+        Fierce: `mood-fierce`,
+        Uplifting: `mood-uplifting`,
+        Calm: `mood-calm`,
+        Resolute: `mood-resolute`
+      };
+      return map[mood] || `mood-uplifting`;
+    }
+
+    function getFilteredQuotes() {
+      return getAllQuotes().filter(function (q) {
+        const catMatch = appState.categoryFilter === `all` || q.category === appState.categoryFilter;
+        const moodMatch = appState.moodFilter === `all` || q.mood === appState.moodFilter;
+        return catMatch && moodMatch;
+      });
+    }
+
+    function pickNextRewardQuote() {
+      const all = getAllQuotes();
+      const selected = getSelectedQuote();
+      if (selected) {
+        // Rotate to another quote after picking so each round stays fresh
+        const idx = all.findIndex(function (q) { return q.id === selected.id; });
+        const nextIdx = (idx + 1) % all.length;
+        appState.selectedQuoteId = all[nextIdx].id;
+        renderSpotlightQuote();
+        renderQuoteBoard();
+        return selected;
+      }
+      return all[0];
+    }
+
+    function pickRandomQuote() {
+      const pool = getFilteredQuotes();
+      const list = pool.length > 0 ? pool : getAllQuotes();
+      if (list.length === 0) return;
+      let candidate = list[Math.floor(Math.random() * list.length)];
+      if (list.length > 1 && candidate.id === appState.selectedQuoteId) {
+        const idx = list.findIndex(function (q) { return q.id === candidate.id; });
+        candidate = list[(idx + 1) % list.length];
+      }
+      appState.selectedQuoteId = candidate.id;
+      renderSpotlightQuote();
+      renderQuoteBoard();
+      persistState();
+    }
+
+    function selectQuote(id) {
+      appState.selectedQuoteId = id;
+      renderSpotlightQuote();
+      renderQuoteBoard();
+      persistState();
+    }
+
+    function renderSpotlightQuote() {
+      const quote = getSelectedQuote();
+      if (!quote) return;
+      const textEl = document.getElementById(`spotlightQuoteText`);
+      const authorEl = document.getElementById(`spotlightQuoteAuthor`);
+      const sourceEl = document.getElementById(`spotlightQuoteSource`);
+      const moodEl = document.getElementById(`spotlightQuoteMood`);
+
+      if (textEl) textEl.textContent = `“${quote.text}”`;
+      if (authorEl) authorEl.textContent = `— ${quote.author}`;
+      if (sourceEl) sourceEl.textContent = quote.source;
+      if (moodEl) {
+        moodEl.textContent = quote.mood;
+        moodEl.className = `tag-badge ${getMoodClass(quote.mood)}`;
+      }
+    }
+
+    function renderQuoteBoard() {
+      const container = document.getElementById(`quoteListContainer`);
+      const countNote = document.getElementById(`quoteCountNote`);
+      const all = getAllQuotes();
+      const filtered = getFilteredQuotes();
+
+      if (countNote) {
+        countNote.textContent = `${all.length} quotes total (${appState.customQuotes.length} custom) • Showing ${filtered.length}`;
+      }
+
+      if (!container) return;
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p><strong>No quotes match this filter combination.</strong></p>
+            <p class="helper-note">Try clearing a mood filter or inject your own custom quote above.</p>
+            <button type="button" class="btn btn-secondary" onclick="resetQuoteFilters()">Show All Quotes</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(function (q) {
+        const isSelected = q.id === appState.selectedQuoteId;
+        const moodCls = getMoodClass(q.mood);
+        const removeBtn = q.category === `custom`
+          ? `<button type="button" class="mini-btn is-danger" onclick="deleteCustomQuote('${escapeHtml(q.id)}')">Delete</button>`
+          : ``;
+
+        return `
+          <article class="quote-item ${isSelected ? `is-selected` : ``}">
+            <p class="quote-item-text">“${escapeHtml(q.text)}”</p>
+            <div class="quote-meta-row">
+              <span class="quote-attribution">— ${escapeHtml(q.author)}</span>
+              <div class="tag-cluster">
+                <span class="tag-badge is-source">${escapeHtml(q.source)}</span>
+                <span class="tag-badge ${moodCls}">${escapeHtml(q.mood)}</span>
+              </div>
+            </div>
+            <div class="quote-item-actions">
+              <div class="mini-btn-group">
+                <button type="button" class="mini-btn" onclick="selectQuote('${escapeHtml(q.id)}')">
+                  ${isSelected ? `Selected Reward` : `Set as Reward`}
+                </button>
+                <button type="button" class="mini-btn" onclick="previewQuoteVoice('${escapeHtml(q.id)}')">Listen</button>
+                ${removeBtn}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function previewQuoteVoice(id) {
+      const q = getAllQuotes().find(function (item) { return item.id === id; });
+      if (!q) return;
+      appState.selectedQuoteId = id;
+      renderSpotlightQuote();
+      renderQuoteBoard();
+      speakSpotlightQuote();
+    }
+
+    function setCategoryFilter(cat, btn) {
+      appState.categoryFilter = cat;
+      document.querySelectorAll(`#categoryFilterStrip .filter-pill`).forEach(function (el) {
+        el.classList.remove(`is-active`);
+      });
+      if (btn) btn.classList.add(`is-active`);
+      renderQuoteBoard();
+    }
+
+    function setMoodFilter(mood, btn) {
+      appState.moodFilter = mood;
+      document.querySelectorAll(`#moodFilterStrip .filter-pill`).forEach(function (el) {
+        el.classList.remove(`is-active`);
+      });
+      if (btn) btn.classList.add(`is-active`);
+      renderQuoteBoard();
+    }
+
+    function resetQuoteFilters() {
+      appState.categoryFilter = `all`;
+      appState.moodFilter = `all`;
+      const catBtns = document.querySelectorAll(`#categoryFilterStrip .filter-pill`);
+      catBtns.forEach(function (b, idx) { b.classList.toggle(`is-active`, idx === 0); });
+      const moodBtns = document.querySelectorAll(`#moodFilterStrip .filter-pill`);
+      moodBtns.forEach(function (b, idx) { b.classList.toggle(`is-active`, idx === 0); });
+      renderQuoteBoard();
+    }
+
+    function toggleCustomQuoteDrawer() {
+      const drawer = document.getElementById(`customQuoteDrawer`);
+      const btn = document.getElementById(`toggleDrawerBtn`);
+      if (!drawer || !btn) return;
+      const open = !drawer.classList.contains(`is-open`);
+      drawer.classList.toggle(`is-open`, open);
+      btn.setAttribute(`aria-expanded`, String(open));
+      if (open) {
+        const textArea = document.getElementById(`customQuoteText`);
+        if (textArea) textArea.focus();
+      }
+    }
+
+    function addCustomQuote() {
+      const textEl = document.getElementById(`customQuoteText`);
+      const authorEl = document.getElementById(`customQuoteAuthor`);
+      const sourceEl = document.getElementById(`customQuoteSource`);
+      const moodEl = document.getElementById(`customQuoteMood`);
+
+      if (!textEl || !authorEl || !sourceEl || !moodEl) return;
+      const text = textEl.value.trim();
+      const author = authorEl.value.trim() || getSafeUserName();
+      const source = sourceEl.value.trim() || `Personal Note`;
+      const mood = moodEl.value || `Uplifting`;
+
+      if (text.length < 4) {
+        showFeedback(`customQuoteFeedback`, `Please enter a quote of at least 4 characters.`, `is-error`);
+        return;
+      }
+
+      const newQuote = {
+        id: `custom-${Date.now()}`,
+        text: text,
+        author: author,
+        source: source,
+        category: `custom`,
+        mood: mood
+      };
+
+      appState.customQuotes.unshift(newQuote);
+      appState.selectedQuoteId = newQuote.id;
+      textEl.value = ``;
+      authorEl.value = ``;
+      sourceEl.value = ``;
+
+      showFeedback(`customQuoteFeedback`, `Added your custom quote and set it as the active reward quote.`, `is-success`);
+      renderSpotlightQuote();
+      renderQuoteBoard();
+      persistState();
+    }
+
+    function deleteCustomQuote(id) {
+      appState.customQuotes = appState.customQuotes.filter(function (q) { return q.id !== id; });
+      if (appState.selectedQuoteId === id) {
+        appState.selectedQuoteId = CURATED_QUOTES[0].id;
+      }
+      renderSpotlightQuote();
+      renderQuoteBoard();
+      persistState();
+    }
+
+    /* ── Time's Up Modal ── */
+    function openTimesUpModal(quote) {
+      const modal = document.getElementById(`timesUpModal`);
+      const heading = document.getElementById(`modalHeading`);
+      const subtext = document.getElementById(`modalSubtext`);
+      const sessionLbl = document.getElementById(`modalSessionLabel`);
+      const quoteText = document.getElementById(`modalQuoteText`);
+      const quoteAuthor = document.getElementById(`modalQuoteAuthor`);
+      const quoteSource = document.getElementById(`modalQuoteSource`);
+      const quoteMood = document.getElementById(`modalQuoteMood`);
+
+      const name = getSafeUserName();
+      if (heading) heading.textContent = `Time’s up, ${name}!`;
+      if (sessionLbl) sessionLbl.textContent = `${appState.modeLabel} Complete`;
+      if (subtext) subtext.textContent = `Well done, ${name} — enjoy your motivational reward quote.`;
+      if (quoteText) quoteText.textContent = `“${quote.text}”`;
+      if (quoteAuthor) quoteAuthor.textContent = `— ${quote.author}`;
+      if (quoteSource) quoteSource.textContent = quote.source;
+      if (quoteMood) {
+        quoteMood.textContent = quote.mood;
+        quoteMood.className = `tag-badge ${getMoodClass(quote.mood)}`;
+      }
+
+      if (modal) modal.classList.add(`is-open`);
+    }
+
+    function closeTimesUpModal() {
+      const modal = document.getElementById(`timesUpModal`);
+      if (modal) modal.classList.remove(`is-open`);
+    }
+
+    function replayModalAnnouncement() {
+      playAlarmChime();
+      setTimeout(function () {
+        announceCompletionWithQuote(lastCompletedQuote);
+      }, 650);
+    }
+
+    function startBreakFromModal() {
+      closeTimesUpModal();
+      selectPreset(5, `Short Break`, `shortBreak`);
+      startTimer();
+    }
+
+    /* ── Helpers ── */
+    function showFeedback(elementId, message, variantClass) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.classList.remove(`is-visible`, `is-error`, `is-success`);
+      if (!message) {
+        el.textContent = ``;
+        return;
+      }
+      el.textContent = message;
+      el.classList.add(`is-visible`);
+      if (variantClass) el.classList.add(variantClass);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    /* ── Visibility Accuracy Sync & Boot ── */
+    document.addEventListener(`visibilitychange`, function () {
+      if (!document.hidden && appState.isRunning) {
+        tickTimer();
+      }
+    });
+
+    document.addEventListener(`keydown`, function (evt) {
+      if (evt.key === `Escape`) {
+        closeTimesUpModal();
+      }
+    });
+
+    async function initApp() {
+      await restoreSavedState();
+      renderUserNameField();
+      renderTimerUI();
+      renderCycleStrip();
+      renderVoiceMuteUI();
+      renderSpotlightQuote();
+      renderQuoteBoard();
+      updateNotificationStatusUI();
+
+      populateVoices();
+      if (`speechSynthesis` in window) {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
